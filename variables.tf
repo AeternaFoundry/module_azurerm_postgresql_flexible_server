@@ -23,8 +23,11 @@ Optional:
     - replication_role
     - sku_name
     - source_server_id
+    - storage_iops
     - storage_mb
+    - storage_throughput
     - storage_tier
+    - storage_type
     - tags
     - version
     - zone
@@ -57,14 +60,17 @@ EOT
     name                                         = string
     resource_group_name                          = string
     tags                                         = optional(map(string))
+    storage_type                                 = optional(string)
     storage_tier                                 = optional(string)
+    storage_throughput                           = optional(number)
     storage_mb                                   = optional(number)
+    storage_iops                                 = optional(number)
     source_server_id                             = optional(string)
     sku_name                                     = optional(string)
     replication_role                             = optional(string)
     public_network_access_enabled                = optional(bool)
-    private_dns_zone_id                          = optional(string)
     point_in_time_restore_time_in_utc            = optional(string)
+    version                                      = optional(string)
     geo_redundant_backup_enabled                 = optional(bool)
     delegated_subnet_id                          = optional(string)
     create_mode                                  = optional(string)
@@ -76,7 +82,7 @@ EOT
     administrator_password_key_vault_id          = optional(string)
     administrator_password_key_vault_secret_name = optional(string)
     administrator_login                          = optional(string)
-    version                                      = optional(string)
+    private_dns_zone_id                          = optional(string)
     zone                                         = optional(string)
     authentication = optional(object({
       active_directory_auth_enabled = optional(bool)
@@ -166,6 +172,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.postgresql_flexible_servers : (
+        v.storage_iops == null || (v.storage_iops >= 3000 && v.storage_iops <= 80000)
+      )
+    ])
+    error_message = "must be between 3000 and 80000"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_servers : (
+        v.storage_throughput == null || (v.storage_throughput >= 125 && v.storage_throughput <= 1200)
+      )
+    ])
+    error_message = "must be between 125 and 1200"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_servers : (
         v.zone == null || (length(v.zone) > 0)
       )
     ])
@@ -235,6 +257,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 31 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 32 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

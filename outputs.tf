@@ -103,13 +103,25 @@ output "postgresql_flexible_servers_source_server_id" {
   description = "Map of source_server_id values across all postgresql_flexible_servers, keyed the same as var.postgresql_flexible_servers"
   value       = { for k, v in azurerm_postgresql_flexible_server.postgresql_flexible_servers : k => v.source_server_id if v.source_server_id != null && length(v.source_server_id) > 0 }
 }
+output "postgresql_flexible_servers_storage_iops" {
+  description = "Map of storage_iops values across all postgresql_flexible_servers, keyed the same as var.postgresql_flexible_servers"
+  value       = { for k, v in azurerm_postgresql_flexible_server.postgresql_flexible_servers : k => v.storage_iops if v.storage_iops != null }
+}
 output "postgresql_flexible_servers_storage_mb" {
   description = "Map of storage_mb values across all postgresql_flexible_servers, keyed the same as var.postgresql_flexible_servers"
   value       = { for k, v in azurerm_postgresql_flexible_server.postgresql_flexible_servers : k => v.storage_mb if v.storage_mb != null }
 }
+output "postgresql_flexible_servers_storage_throughput" {
+  description = "Map of storage_throughput values across all postgresql_flexible_servers, keyed the same as var.postgresql_flexible_servers"
+  value       = { for k, v in azurerm_postgresql_flexible_server.postgresql_flexible_servers : k => v.storage_throughput if v.storage_throughput != null }
+}
 output "postgresql_flexible_servers_storage_tier" {
   description = "Map of storage_tier values across all postgresql_flexible_servers, keyed the same as var.postgresql_flexible_servers"
   value       = { for k, v in azurerm_postgresql_flexible_server.postgresql_flexible_servers : k => v.storage_tier if v.storage_tier != null && length(v.storage_tier) > 0 }
+}
+output "postgresql_flexible_servers_storage_type" {
+  description = "Map of storage_type values across all postgresql_flexible_servers, keyed the same as var.postgresql_flexible_servers"
+  value       = { for k, v in azurerm_postgresql_flexible_server.postgresql_flexible_servers : k => v.storage_type if v.storage_type != null && length(v.storage_type) > 0 }
 }
 output "postgresql_flexible_servers_tags" {
   description = "Map of tags values across all postgresql_flexible_servers, keyed the same as var.postgresql_flexible_servers"
