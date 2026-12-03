@@ -10,14 +10,17 @@ resource "azurerm_postgresql_flexible_server" "postgresql_flexible_servers" {
   name                              = each.value.name
   resource_group_name               = each.value.resource_group_name
   tags                              = each.value.tags
+  storage_type                      = each.value.storage_type
   storage_tier                      = each.value.storage_tier
+  storage_throughput                = each.value.storage_throughput
   storage_mb                        = each.value.storage_mb
+  storage_iops                      = each.value.storage_iops
   source_server_id                  = each.value.source_server_id
   sku_name                          = each.value.sku_name
   replication_role                  = each.value.replication_role
   public_network_access_enabled     = each.value.public_network_access_enabled
-  private_dns_zone_id               = each.value.private_dns_zone_id
   point_in_time_restore_time_in_utc = each.value.point_in_time_restore_time_in_utc
+  version                           = each.value.version
   geo_redundant_backup_enabled      = each.value.geo_redundant_backup_enabled
   delegated_subnet_id               = each.value.delegated_subnet_id
   create_mode                       = each.value.create_mode
@@ -27,7 +30,7 @@ resource "azurerm_postgresql_flexible_server" "postgresql_flexible_servers" {
   administrator_password_wo         = each.value.administrator_password_wo
   administrator_password            = each.value.administrator_password != null ? each.value.administrator_password : try(data.azurerm_key_vault_secret.administrator_password[each.key].value, null)
   administrator_login               = each.value.administrator_login
-  version                           = each.value.version
+  private_dns_zone_id               = each.value.private_dns_zone_id
   zone                              = each.value.zone
 
   dynamic "authentication" {
