@@ -84,5 +84,15 @@ resource "azurerm_postgresql_flexible_server" "postgresql_flexible_servers" {
       start_minute = maintenance_window.value.start_minute
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

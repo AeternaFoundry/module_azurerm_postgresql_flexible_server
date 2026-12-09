@@ -8,8 +8,8 @@ Required:
 Optional:
     - administrator_login
     - administrator_password
-    - administrator_password_key_vault_id (alternative to administrator_password - read from Key Vault instead)
-    - administrator_password_key_vault_secret_name (alternative to administrator_password - read from Key Vault instead)
+    - administrator_password_key_vault_id (with administrator_password_key_vault_secret_name, reads administrator_password from Key Vault instead)
+    - administrator_password_key_vault_secret_name (with administrator_password_key_vault_id, reads administrator_password from Key Vault instead)
     - administrator_password_wo
     - administrator_password_wo_version
     - auto_grow_enabled
@@ -53,6 +53,11 @@ Optional:
         - day_of_week (optional)
         - start_hour (optional)
         - start_minute (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -111,6 +116,12 @@ EOT
       day_of_week  = optional(number)
       start_hour   = optional(number)
       start_minute = optional(number)
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
