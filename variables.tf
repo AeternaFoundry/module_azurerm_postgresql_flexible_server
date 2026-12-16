@@ -64,30 +64,30 @@ EOT
     location                                     = string
     name                                         = string
     resource_group_name                          = string
-    tags                                         = optional(map(string))
-    storage_type                                 = optional(string)
-    storage_tier                                 = optional(string)
-    storage_throughput                           = optional(number)
-    storage_mb                                   = optional(number)
-    storage_iops                                 = optional(number)
-    source_server_id                             = optional(string)
-    sku_name                                     = optional(string)
-    replication_role                             = optional(string)
-    public_network_access_enabled                = optional(bool)
-    point_in_time_restore_time_in_utc            = optional(string)
-    version                                      = optional(string)
-    geo_redundant_backup_enabled                 = optional(bool)
-    delegated_subnet_id                          = optional(string)
-    create_mode                                  = optional(string)
-    backup_retention_days                        = optional(number)
-    auto_grow_enabled                            = optional(bool)
-    administrator_password_wo_version            = optional(number)
-    administrator_password_wo                    = optional(string)
+    administrator_login                          = optional(string)
     administrator_password                       = optional(string)
     administrator_password_key_vault_id          = optional(string)
     administrator_password_key_vault_secret_name = optional(string)
-    administrator_login                          = optional(string)
+    administrator_password_wo                    = optional(string)
+    administrator_password_wo_version            = optional(number)
+    auto_grow_enabled                            = optional(bool)
+    backup_retention_days                        = optional(number)
+    create_mode                                  = optional(string)
+    delegated_subnet_id                          = optional(string)
+    geo_redundant_backup_enabled                 = optional(bool)
+    point_in_time_restore_time_in_utc            = optional(string)
     private_dns_zone_id                          = optional(string)
+    public_network_access_enabled                = optional(bool)
+    replication_role                             = optional(string)
+    sku_name                                     = optional(string)
+    source_server_id                             = optional(string)
+    storage_iops                                 = optional(number)
+    storage_mb                                   = optional(number)
+    storage_throughput                           = optional(number)
+    storage_tier                                 = optional(string)
+    storage_type                                 = optional(string)
+    tags                                         = optional(map(string))
+    version                                      = optional(string)
     zone                                         = optional(string)
     authentication = optional(object({
       active_directory_auth_enabled = optional(bool)
@@ -127,6 +127,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.postgresql_flexible_servers : (
+        (v.administrator_password_key_vault_id == null) == (v.administrator_password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both administrator_password_key_vault_id and administrator_password_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_servers : (
         (length(v.name) >= 1 && length(v.name) <= 63) && (can(regex("^[a-z0-9]([a-z0-9-]+[a-z0-9])?$", v.name)))
       )
     ])
@@ -163,6 +171,14 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_servers : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
   }
   validation {
     condition = alltrue([
@@ -218,7 +234,7 @@ EOT
         v.storage_tier == null || (contains(["P4", "P6", "P10", "P15", "P20", "P30", "P40", "P50", "P60", "P70", "P80"], v.storage_tier))
       )
     ])
-    error_message = "must be one of: P4, P6, P10, P15, P20, P30, P40, P50, P60, P70, P80"
+    error_message = "must be one of: \"P4\", \"P6\", \"P10\", \"P15\", \"P20\", \"P30\", \"P40\", \"P50\", \"P60\", \"P70\", \"P80\""
   }
   validation {
     condition = alltrue([
@@ -226,7 +242,7 @@ EOT
         v.storage_type == null || (contains(["Premium_LRS", "PremiumV2_LRS"], v.storage_type))
       )
     ])
-    error_message = "must be one of: Premium_LRS, PremiumV2_LRS"
+    error_message = "must be one of: \"Premium_LRS\", \"PremiumV2_LRS\""
   }
   validation {
     condition = alltrue([
@@ -250,7 +266,7 @@ EOT
         v.version == null || (contains(["18", "15", "14", "11", "17", "16", "13", "12"], v.version))
       )
     ])
-    error_message = "must be one of: 18, 15, 14, 11, 17, 16, 13, 12"
+    error_message = "must be one of: \"18\", \"15\", \"14\", \"11\", \"17\", \"16\", \"13\", \"12\""
   }
   validation {
     condition = alltrue([
@@ -266,7 +282,31 @@ EOT
         v.create_mode == null || (contains(["Default", "PointInTimeRestore", "Replica", "ReviveDropped", "GeoRestore", "Update"], v.create_mode))
       )
     ])
-    error_message = "must be one of: Default, PointInTimeRestore, Replica, ReviveDropped, GeoRestore, Update"
+    error_message = "must be one of: \"Default\", \"PointInTimeRestore\", \"Replica\", \"ReviveDropped\", \"GeoRestore\", \"Update\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_servers : (
+        v.delegated_subnet_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.delegated_subnet_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_servers : (
+        v.private_dns_zone_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.private_dns_zone_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_servers : (
+        v.source_server_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.source_server_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -306,7 +346,7 @@ EOT
         v.high_availability == null || (contains(["SameZone", "ZoneRedundant"], v.high_availability.mode))
       )
     ])
-    error_message = "must be one of: SameZone, ZoneRedundant"
+    error_message = "must be one of: \"SameZone\", \"ZoneRedundant\""
   }
   validation {
     condition = alltrue([
@@ -322,7 +362,7 @@ EOT
         v.replication_role == null || (contains(["None"], v.replication_role))
       )
     ])
-    error_message = "must be one of: None"
+    error_message = "must be one of: \"None\""
   }
   validation {
     condition = alltrue([
@@ -330,7 +370,31 @@ EOT
         v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+    error_message = "must be one of: \"UserAssigned\", \"SystemAssigned\", \"SystemAssigned, UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_servers : (
+        v.identity == null || (v.identity.identity_ids == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_servers : (
+        v.customer_managed_key == null || (v.customer_managed_key.primary_user_assigned_identity_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.customer_managed_key.primary_user_assigned_identity_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.postgresql_flexible_servers : (
+        v.customer_managed_key == null || (v.customer_managed_key.geo_backup_user_assigned_identity_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.customer_managed_key.geo_backup_user_assigned_identity_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -356,6 +420,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 21 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

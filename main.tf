@@ -9,28 +9,28 @@ resource "azurerm_postgresql_flexible_server" "postgresql_flexible_servers" {
   location                          = each.value.location
   name                              = each.value.name
   resource_group_name               = each.value.resource_group_name
-  tags                              = each.value.tags
-  storage_type                      = each.value.storage_type
-  storage_tier                      = each.value.storage_tier
-  storage_throughput                = each.value.storage_throughput
-  storage_mb                        = each.value.storage_mb
-  storage_iops                      = each.value.storage_iops
-  source_server_id                  = each.value.source_server_id
-  sku_name                          = each.value.sku_name
-  replication_role                  = each.value.replication_role
-  public_network_access_enabled     = each.value.public_network_access_enabled
-  point_in_time_restore_time_in_utc = each.value.point_in_time_restore_time_in_utc
-  version                           = each.value.version
-  geo_redundant_backup_enabled      = each.value.geo_redundant_backup_enabled
-  delegated_subnet_id               = each.value.delegated_subnet_id
-  create_mode                       = each.value.create_mode
-  backup_retention_days             = each.value.backup_retention_days
-  auto_grow_enabled                 = each.value.auto_grow_enabled
-  administrator_password_wo_version = each.value.administrator_password_wo_version
-  administrator_password_wo         = each.value.administrator_password_wo
-  administrator_password            = each.value.administrator_password != null ? each.value.administrator_password : try(data.azurerm_key_vault_secret.administrator_password[each.key].value, null)
   administrator_login               = each.value.administrator_login
+  administrator_password            = each.value.administrator_password != null ? each.value.administrator_password : try(data.azurerm_key_vault_secret.administrator_password[each.key].value, null)
+  administrator_password_wo         = each.value.administrator_password_wo
+  administrator_password_wo_version = each.value.administrator_password_wo_version
+  auto_grow_enabled                 = each.value.auto_grow_enabled
+  backup_retention_days             = each.value.backup_retention_days
+  create_mode                       = each.value.create_mode
+  delegated_subnet_id               = each.value.delegated_subnet_id
+  geo_redundant_backup_enabled      = each.value.geo_redundant_backup_enabled
+  point_in_time_restore_time_in_utc = each.value.point_in_time_restore_time_in_utc
   private_dns_zone_id               = each.value.private_dns_zone_id
+  public_network_access_enabled     = each.value.public_network_access_enabled
+  replication_role                  = each.value.replication_role
+  sku_name                          = each.value.sku_name
+  source_server_id                  = each.value.source_server_id
+  storage_iops                      = each.value.storage_iops
+  storage_mb                        = each.value.storage_mb
+  storage_throughput                = each.value.storage_throughput
+  storage_tier                      = each.value.storage_tier
+  storage_type                      = each.value.storage_type
+  tags                              = each.value.tags
+  version                           = each.value.version
   zone                              = each.value.zone
 
   dynamic "authentication" {
