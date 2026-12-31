@@ -183,10 +183,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.postgresql_flexible_servers : (
-        v.administrator_login == null || ((length(trimspace(v.administrator_login)) > 0))
+        v.administrator_login == null || ((length(trimspace(v.administrator_login)) > 0) && ((!can(regex("(?i)^pg_", v.administrator_login)))))
       )
     ])
-    error_message = "all of: must not be empty or only whitespace (1 further check(s) enforced by the provider, not mirrored here)"
+    error_message = "all of: must not be empty or only whitespace; all of: cannot start with 'pg_' (1 further check(s) enforced by the provider, not mirrored here)"
   }
   validation {
     condition = alltrue([
@@ -219,14 +219,6 @@ EOT
       )
     ])
     error_message = "is not a valid sku name"
-  }
-  validation {
-    condition = alltrue([
-      for k, v in var.postgresql_flexible_servers : (
-        v.storage_mb == null || (contains([32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 4193280, 4194304, 8388608, 16777216, 33553408], v.storage_mb))
-      )
-    ])
-    error_message = "must be one of: 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 4193280, 4194304, 8388608, 16777216, 33553408"
   }
   validation {
     condition = alltrue([
@@ -420,6 +412,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
